@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>RESIDENT EVIL MONOPOLY - 10 PLAYERS - THE CURSE IN SPACESHIP</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:white;padding:10px}
+h1{text-align:center;font-size:22px;color:#ff0000}h1 span{color:#00ff00}
+#story{background:#1a0000;border:2px solid red;padding:12px;border-radius:15px;margin:10px;text-align:center;font-size:13px;line-height:1.5}
+#players{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:900px;margin:10px auto}
+.pcard{background:#222;padding:8px;border-radius:12px;border:2px solid #444;text-align:center;font-size:11px;min-height:90px}
+.pcard.active{border-color:gold;box-shadow:0 0 15px gold;background:#333300}
+.pcard.dead{border-color:red;opacity:0.4;background:#330000}
+.pcard b{font-size:12px;display:block;color:gold}
+.pcard.me{border-color:#00ff00}
+#diceArea{text-align:center;background:#111;padding:15px;border-radius:15px;margin:10px auto;max-width:900px;border:2px solid gold}
+#dices{font-size:24px;line-height:1.6;word-break:break-all}
+button{background:#ff0000;color:white;border:none;padding:14px 18px;border-radius:50px;font-weight:bold;cursor:pointer;margin:5px}
+button.green{background:#00ff00;color:black} button.gold{background:gold;color:black} button.blue{background:#00aaff;color:white}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:900px;margin:10px auto}
+.tile{background:#1a1a1a;border:2px solid #444;padding:8px;border-radius:10px;text-align:center;min-height:95px;font-size:11px}
+.tile.start{border-color:gold;background:#332200}
+.tile p{font-size:10px;color:#ccc}
+#log{background:#111;height:160px;overflow-y:auto;padding:10px;border-radius:12px;margin:10px auto;max-width:900px;font-size:12px}
+#bunotBox{background:#002200;border:2px solid #00ff00;padding:12px;border-radius:15px;margin:10px auto;max-width:900px;text-align:center;display:none}
+#endScreen{position:fixed;inset:0;background:rgba(0,0,0,0.95);display:none;align-items:center;justify-content:center;z-index:999;text-align:center;padding:20px}
+</style></head>
+<body>
+<h1>🧟 <span>RESIDENT EVIL MONOPOLY</span> 🧟<br><small>THE CURSE IN SPACESHIP DOWN TO EARTH - 10 PLAYERS</small></h1>
+<div id="story">
+<b>📖 THE CURSE IN SPACESHIP DOWN TO EARTH - 10 PLAYERS</b><br>
+Spaceship bumagsak, may T-Virus curse. 10 survivors, 10 players. Lahat mag-aagawan sa properties, houses, hotels.<br>
+<b>Ikaw si LEON (Player 1)</b> vs 9 pa: Claire, Jill, Chris, Ada, Wesker, Birkin, Nemesis, Mr. X, Dr. Doom.<br>
+Kailangan ubos LAHAT: Properties + 100 Houses + 100 Hotels. Pag bankrupt ka, Thanos Snap ka, kakainin ka ng zombie, makukulong ka sa libro ni Snappy!
+</div>
+
+<div id="players"></div>
+
+<div style="text-align:center;max-width:900px;margin:auto">
+<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+<div style="background:#222;padding:10px;border-radius:12px;border:2px solid gold">🏠 TOTAL HOUSES LEFT<b id="totalHouse" style="display:block;color:gold;font-size:20px">100</b></div>
+<div style="background:#222;padding:10px;border-radius:12px;border:2px solid gold">🏨 TOTAL HOTELS LEFT<b id="totalHotel" style="display:block;color:gold;font-size:20px">100</b></div>
+<div style="background:#222;padding:10px;border-radius:12px;border:2px solid gold">🏝️ PROPERTIES LEFT<b id="propLeft" style="display:block;color:gold;font-size:20px">20</b></div>
+<div style="background:#222;padding:10px;border-radius:12px;border:2px solid gold">💀 BUHAY PA<b id="aliveCount" style="display:block;color:#00ff00;font-size:20px">10 / 10</b></div>
+</div>
+</div>
+
+<div id="diceArea">
+<div>🎲 10 DICES - <span id="turnName">LEON TURN</span></div>
+<div id="dices">🎲 🎲 🎲 🎲 🎲 🎲 🎲 🎲 🎲 🎲</div>
+<div id="diceResult" style="color:gold;font-weight:bold;margin:5px">Roll ka muna!</div>
+<div style="color:#00ff00;font-size:12px">BUNOT RULE: Same EVEN number lang pwede bumunot! Example: 4x same na 4 = 3 bunot + 1 free = 4 bunot. Walang same = BAWAL BUMUNOT! Fair!</div>
+<button onclick="roll10Dice()">🎲 ROLL 10 DICES!</button>
+<button class="green" onclick="buyCurrent()">🛒 BUY - <span id="buyPrice">$0</span></button>
+<button class="gold" onclick="buyHouse()">🏠 BUY HOUSE $200</button>
+<button class="gold" onclick="buyHotel()">🏨 BUY HOTEL $500</button>
+<button class="blue" onclick="drawBunot()" id="bunotBtn">🎴 BUNOT - <span id="bunotLeft">0</span> LEFT</button>
+<button onclick="nextTurnBtn()">⏭️ NEXT PLAYER</button>
+<button onclick="speakAI('Resident Evil Monopoly! Ten players! The curse in spaceship down to earth!')">🗣️ AI VOICE</button>
+<button onclick="enterVR()">🥽 VR</button>
+<button onclick="playSound('dice')">🔊 SOUND</button>
+</div>
+
+<div id="bunotBox"><h3>🎴 BUNOT RESULT</h3><p id="bunotResult"></p></div>
+<div id="board"></div>
+<div id="log">👋 Welcome! 10 Players! Ikaw si LEON Player 1. Roll 10 dices!</div>
+<div id="endScreen"><div><h1 id="endTitle"></h1><p id="endText"></p><button onclick="resetGame()">🔄 LARO ULIT - 10 PLAYERS</button></div></div>
+
+<script>
+let board=[
+{name:"⬆️ START - SPACESHIP CRASH",type:"START",price:0,spot:"Get $5,000 pag lagpas!",icon:"🚀"},
+{name:"Raccoon City Police",type:"Property",price:500,spot:"R.P.D.",icon:"👮"},
+{name:"Umbrella Lab",type:"Property",price:800,spot:"T-Virus",icon:"🧪"},
+{name:"Spencer Mansion",type:"Property",price:700,spot:"Mansion",icon:"🏚️"},
+{name:"Sewers",type:"Property",price:400,spot:"G-Virus",icon:"🐊"},
+{name:"Hospital",type:"Property",price:600,spot:"Green Herb",icon:"🏥"},
+{name:"Church Cursed",type:"Property",price:350,spot:"Curse Stone",icon:"⛪"},
+{name:"Ecliptic Train",type:"Property",price:450,spot:"Train",icon:"🚂"},
+{name:"Umbrella Factory",type:"Property",price:900,spot:"Birkin",icon:"🏭"},
+{name:"Village RE4",type:"Property",price:500,spot:"Ganado",icon:"🏘️"},
+{name:"Castle Salazar",type:"Property",price:750,spot:"Castle",icon:"🏰"},
+{name:"Island Military",type:"Property",price:850,spot:"Island",icon:"🏝️"},
+{name:"City Hall",type:"Property",price:550,spot:"Mayor",icon:"🏛️"},
+{name:"Arklay Forest",type:"Property",price:300,spot:"Forest",icon:"🌲"},
+{name:"Kendo Gun Shop",type:"Property",price:400,spot:"Shotgun",icon:"🔫"},
+{name:"Safe Room",type:"Property",price:200,spot:"Save Point",icon:"💾"},
+{name:"Helipad Escape",type:"Property",price:950,spot:"Heli",icon:"🚁"},
+{name:"Underground Lab",type:"Property",price:1000,spot:"Final Boss",icon:"👹"},
+{name:"Earth Down To Earth",type:"Property",price:1200,spot:"Final Earth",icon:"🌍"},
+{name:"🎲 CHANCE",type:"CHANCE",price:0,spot:"Chance!",icon:"🎲"},
+];
+let playerNames=["🧍 LEON - IKAW","👩 CLAIRE","👩 JILL","🧔 CHRIS","👩 ADA","😈 WESKER","🧪 BIRKIN","👹 NEMESIS","🤖 MR. X","💜 DR. DOOM"];
+let players=[];
+function initPlayers(){
+players=[];
+for(let i=0;i<10;i++){ players.push({name:playerNames[i],money:15000,pos:0,house:0,hotel:0,props:[],alive:true,isMe:i===0}); }
+}
+initPlayers();
+let totalHouse=100,totalHotel=100,turn=0,bunotLeft=0,canBunot=false;
+let synth=window.speechSynthesis;
+function speakAI(t){synth.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='fil-PH';u.rate=1.05;synth.speak(u);}
+function playSound(type){let ctx=new (window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator();let g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.setValueAtTime(800,ctx.currentTime);o.frequency.setValueAtTime(300,ctx.currentTime+0.2);o.start();g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);o.stop(ctx.currentTime+0.4);}
+function log(t){let l=document.getElementById('log');l.innerHTML=t+"<br>"+l.innerHTML;}
+function render(){
+let ph='';
+players.forEach((p,i)=>{
+ph+=`<div class="pcard ${i===turn?'active':''} ${!p.alive?'dead':''} ${p.isMe?'me':''}"><b>${p.name}</b>💰 $${p.money}<br>📍 ${board[p.pos].name}<br>🏠 ${p.house} | 🏨 ${p.hotel}<br>🏝️ Props: ${p.props.length}<br>${!p.alive?'💀 PATAY - THANOS SNAP!':i===turn?'▶ TURN MO':''}</div>`;
+});
+document.getElementById('players').innerHTML=ph;
+let bh='';
+board.forEach((b,i)=>{
+let ownerIdx=players.findIndex(p=>p.props.includes(i));
+let ownerTxt=ownerIdx===-1?(i===0?'⬆️ +$5,000':'🏳️ WALANG MAY-ARI'):players[ownerIdx].name+" SAYO";
+let here=players.filter(p=>p.alive&&p.pos===i).map(p=>p.name).join(" | ");
+bh+=`<div class="tile ${i===0?'start':''}"><div style="font-size:24px">${b.icon}</div><b>${b.name}</b><p>${b.type} - ${b.spot}</p><p style="color:gold">$${b.price}</p><p>${ownerTxt}</p><p style="color:#00ff00">${here}</p></div>`;
+});
+document.getElementById('board').innerHTML=bh;
+document.getElementById('totalHouse').innerText=totalHouse;
+document.getElementById('totalHotel').innerText=totalHotel;
+document.getElementById('propLeft').innerText=20-players.reduce((a,p)=>a+p.props.length,0);
+document.getElementById('aliveCount').innerText=players.filter(p=>p.alive).length+" / 10";
+document.getElementById('turnName').innerText=players[turn].name+" TURN";
+document.getElementById('buyPrice').innerText="$"+board[players[turn].pos].price;
+document.getElementById('bunotLeft').innerText=bunotLeft;
+document.getElementById('bunotBtn').disabled=!canBunot||bunotLeft<=0;
+checkEnd();
+}
+function roll10Dice(){
+if(!players[turn].alive){ nextTurnBtn(); return; }
+playSound('dice');
+let dice=[]; for(let i=0;i<10;i++) dice.push(Math.floor(Math.random()*6)+1);
+let sum=dice.reduce((a,b)=>a+b,0);
+document.getElementById('dices').innerText=dice.map(d=>"🎲"+d).join(" ");
+let counts={}; dice.forEach(d=>counts[d]=(counts[d]||0)+1);
+let sameGroups=[];
+for(let num in counts){ if(counts[num]>=2 && parseInt(num)%2===0) sameGroups.push({num:parseInt(num),count:counts[num]}); }
+let bunotFromSame=0; sameGroups.forEach(g=>bunotFromSame+=(g.count-1));
+if(sameGroups.length>0){
+bunotLeft=bunotFromSame+1; canBunot=true;
+document.getElementById('diceResult').innerText=`Total ${sum} | SAME EVEN: ${sameGroups.map(g=>g.count+"x "+g.num).join(", ")} | BUNOT ${bunotLeft}x! (${bunotFromSame} + 1 free)`;
+log(`🎲 ${players[turn].name} Roll [${dice.join(", ")}] Total ${sum} | SAME EVEN ${sameGroups.map(g=>g.count+"x "+g.num).join(", ")} | BUNOT ${bunotLeft}x`);
+speakAI(`Dice total ${sum}! Pwede ka bumunot ng ${bunotLeft} beses!`);
+}else{
+bunotLeft=0; canBunot=false;
+document.getElementById('diceResult').innerText=`Total ${sum} | WALANG SAME EVEN = BAWAL BUMUNOT! FAIR!`;
+log(`🎲 ${players[turn].name} Roll [${dice.join(", ")}] Total ${sum} | WALANG SAME = BAWAL BUMUNOT`);
+}
+let cur=players[turn]; let old=cur.pos; cur.pos=(cur.pos+sum)%20;
+if(cur.pos<old || (old+sum)>=20){ cur.money+=5000; log(`⬆️ ${cur.name} NALAGPASAN START ARROW! +$5,000 AGAD!`); speakAI(`Nalagpasan mo ang start! Plus five thousand!`); }
+let landed=board[cur.pos];
+let owner=players.find(p=>p.props.includes(cur.pos));
+if(owner && owner!==cur){ let rent=Math.floor(landed.price/2); cur.money-=rent; owner.money+=rent; log(`💸 ${cur.name} nagbayad rent $${rent} kay ${owner.name}`); }
+log(`📍 ${cur.name} napunta sa ${landed.name} - ${landed.spot}`);
+// Auto AI for non-me players: auto buy if possible
+if(!cur.isMe){
+setTimeout(()=>{ autoAI(cur); },500);
+}
+render();
+}
+function autoAI(cur){
+if(!cur.alive) return;
+if(!players.some(p=>p.props.includes(cur.pos)) && cur.pos!==0 && cur.money>board[cur.pos].price){
+cur.money-=board[cur.pos].price; cur.props.push(cur.pos); log(`🤖 ${cur.name} AUTO-BUY ${board[cur.pos].name}!`);
+}
+if(totalHouse>0 && cur.money>200 && Math.random()<0.4){ cur.money-=200; cur.house++; totalHouse--; log(`🤖 ${cur.name} bumili ng HOUSE!`); }
+if(totalHotel>0 && cur.money>500 && Math.random()<0.2){ cur.money-=500; cur.hotel++; totalHotel--; log(`🤖 ${cur.name} bumili ng HOTEL!`); }
+// AI also draws bunot if allowed
+if(canBunot && bunotLeft>0 && Math.random()<0.7){ drawBunot(); }
+checkBankrupt(cur);
+render();
+setTimeout(()=>{ nextTurnBtn(); },600);
+}
+function buyCurrent(){
+let cur=players[turn];
+if(!cur.alive) return;
+let idx=cur.pos, prop=board[idx];
+if(idx===0){ log("START yan! +$5000 lang!"); return; }
+if(players.some(p=>p.props.includes(idx))){ log("Nabili na yan!"); return; }
+if(cur.money<prop.price){ log("❌ Kulang pera! Bankrupt ka na?"); return; }
+cur.money-=prop.price; cur.props.push(idx);
+log(`✅ ${cur.name} BINILI: ${prop.name} $${prop.price}!`);
+speakAI(`Binili mo ang ${prop.name}!`);
+render();
+}
+function buyHouse(){
+let cur=players[turn]; if(totalHouse<=0){ log("❌ UBOS NA 100 HOUSES!"); return; } if(cur.money<200){ log("Kulang pera pang-house!"); return; }
+cur.money-=200; cur.house++; totalHouse--; log(`🏠 ${cur.name} bumili ng HOUSE! Left: ${totalHouse}/100`); render();
+}
+function buyHotel(){
+let cur=players[turn]; if(totalHotel<=0){ log("❌ UBOS NA 100 HOTELS!"); return; } if(cur.money<500){ log("Kulang pera pang-hotel!"); return; }
+cur.money-=500; cur.hotel++; totalHotel--; log(`🏨 ${cur.name} bumili ng HOTEL! Left: ${totalHotel}/100`); render();
+}
+function drawBunot(){
+if(!canBunot||bunotLeft<=0){ log("❌ BAWAL BUMUNOT! Walang same even!"); return; }
+bunotLeft--;
+let cards=["🎴 COMMUNITY CHEST: +$1000! Survivor tumulong!","🎴 CHANCE: -$500! Ninakaw ni Wesker!","🎴 COMMUNITY CHEST: +1 HOUSE FREE!","🎴 CHANCE: +$2000! Umbrella Vault!","🎴 COMMUNITY CHEST: Green Herb +HP!","🎴 CHANCE: ZOMBIE ATTACK! -$800!","🎴 COMMUNITY CHEST: Libre Hotel!","🎴 CHANCE: Thanos Snap! -$300!","🎴 COMMUNITY CHEST: Get $5000! Start!","🎴 CHANCE: Dr. Doom! -$1000!"];
+let pick=cards[Math.floor(Math.random()*cards.length)];
+document.getElementById('bunotBox').style.display='block';
+document.getElementById('bunotResult').innerText=pick+" | Bunot Left: "+bunotLeft;
+log(`🎴 ${players[turn].name} BUNOT: ${pick}`);
+let cur=players[turn];
+if(pick.includes("+$1000")) cur.money+=1000;
+if(pick.includes("-$500")) cur.money-=500;
+if(pick.includes("+1 HOUSE") && totalHouse>0){ cur.house++; totalHouse--; }
+if(pick.includes("+$2000")) cur.money+=2000;
+if(pick.includes("ZOMBIE")) cur.money-=800;
+if(pick.includes("Libre Hotel") && totalHotel>0){ cur.hotel++; totalHotel--; }
+if(pick.includes("Thanos")) cur.money-=300;
+if(pick.includes("Get $5000")) cur.money+=5000;
+if(pick.includes("Dr. Doom")) cur.money-=1000;
+if(bunotLeft===0) canBunot=false;
+speakAI(pick);
+checkBankrupt(cur);
+render();
+}
+function checkBankrupt(p){
+if(p.money<=0){ p.money=0; p.alive=false; log(`💀 ${p.name} BANKRUPT! THANOS SNAP! Kakainin ng zombie! Nakulong sa libro ni Snappy! Patay sa laro ni Dr. Doom!`); speakAI(`${p.name} bankrupt! Thanos snap!`); }
+}
+function nextTurnBtn(){
+canBunot=false; bunotLeft=0;
+let startTurn=turn;
+do{ turn=(turn+1)%10; }while(!players[turn].alive && players.filter(p=>p.alive).length>1);
+if(players[turn].alive && !players[turn].isMe){
+log(`🤖 ${players[turn].name} turn... Auto roll...`);
+setTimeout(()=>{ roll10Dice(); },800);
+}
+render();
+}
+function checkEnd(){
+let alive=players.filter(p=>p.alive);
+let allProps=players.reduce((a,p)=>a+p.props.length,0)>=20;
+let allHouses=totalHouse<=0;
+let allHotels=totalHotel<=0;
+// RULE: Kailangan BANKRUPT ang 9, 1 lang natira, AT UBOS LAHAT properties + 100 houses + 100 hotels para malaman ni AI sino totoong panalo at talo
+if(alive.length===1 && allProps && allHouses && allHotels){
+let winner=alive[0];
+document.getElementById('endScreen').style.display='flex';
+document.getElementById('endTitle').innerText=winner.isMe?"🏆 IKAW SI LEON PANALO!":"💀 "+winner.name+" PANALO!";
+document.getElementById('endText').innerHTML=`AI COUNT FINAL:<br>Players: 10 -> 1 natira<br>Properties: 20/20 UBOS<br>Houses: 100/100 UBOS<br>Hotels: 100/100 UBOS<br>Bankrupt: 9 players<br><br><b>${winner.name}</b> ang TOTOONG PANALO! $ ${winner.money} | Houses ${winner.house} | Hotels ${winner.hotel} | Props ${winner.props.length}<br><br>Yung 9 na talo, na-Thanos Snap, kinain ng zombie, nakulong sa libro ni Snappy, patay sa laro ni Dr. Doom!<br><br>Story End: The Curse in Spaceship Down To Earth - TAPOS NA!`;
+speakAI(`${winner.name} ang panalo! Siya lang ang natirang buhay!`);
+}else if(alive.length===1){
+log(`⚠️ 1 na lang buhay (${alive[0].name}) pero hindi pa tapos! Kailangan UBOS LAHAT: Props + 100 Houses + 100 Hotels!`);
+}
+players.forEach(p=>{ if(p.money<=0 && p.alive) checkBankrupt(p); });
+}
+function enterVR(){ log("🥽 VR MODE: Nasa Raccoon City ka na! Igalaw mo phone mo!"); speakAI("VR mode! Nasa Raccoon City ka na!"); window.addEventListener('deviceorientation',e=>{let x=e.gamma||0; document.body.style.transform=`translateX(${x*0.3}px)`;}); }
+function resetGame(){ initPlayers(); totalHouse=100; totalHotel=100; turn=0; bunotLeft=0; document.getElementById('endScreen').style.display='none'; log("🔄 Bagong laro! 10 Players ulit!"); render(); }
+render();
+</script>
+</body></html>
